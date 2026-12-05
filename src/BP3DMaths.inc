@@ -2,9 +2,9 @@
 ;   BP3DMaths.inc
 ;   Version 0.9bc1
 ;   BP3D common math (REAL4 (x87 FPU / SSE) & SDWORD) functions extension.
-;   Is available for independed importing without main BP3D.
+;   Is available for independent importing without main BP3D.
 ;
-;   Copyright (c) 2025-2026 Yevhenii Ionenko (aka GreatCorn
+;   Copyright (c) 2025-2026 Yevhenii Ionenko (aka GreatCorn).
 ;   All rights reserved.
 ;   Licensed under the terms of the MIT license (see ..\LICENSE.txt).
 ;
@@ -543,6 +543,60 @@ flMove BPPROC From:REAL4, To:REAL4, T:REAL4
 	ret
 flMove ENDP
 
+;   Move from angle From toward angle To by T and return result in eax.
+;   From:REAL4 - starting angle.
+;   To:REAL4 - destination angle.
+;   T:REAL4 - the amount to move by.
+flMoveAngle BPPROC From:REAL4, To:REAL4, T:REAL4
+	LOCAL Delta:REAL4, Dist:REAL4
+	invoke flAngle, From
+	mov From, eax
+	invoke flAngle, To
+	mov To, eax
+	
+	IFDEF BP_USE_SSE
+	movss XMM0, To
+	subss XMM0, From
+	movd eax, XMM0
+	ELSE
+	fld To
+	fsub From
+	fstp Delta
+	mov eax, Delta
+	ENDIF
+	invoke flAngle, eax
+	mov Delta, eax
+	
+	and eax, 7FFFFFFFh	; abs
+	mov Dist, eax
+	fcmp Dist, T
+	.IF (Carry?)
+		mov eax, To
+		ret
+	.ENDIF
+	
+	IFDEF BP_USE_SSE
+	movd XMM0, From
+	.IF (Delta & FLT_NEG)
+		subss XMM0, T
+	.ELSE
+		addss XMM0, T
+	.ENDIF
+	movd eax, XMM0
+	ELSE
+	fld From
+	.IF (Delta & FLT_NEG)
+		fsub T
+	.ELSE
+		fadd T
+	.ENDIF
+	fstp Dist
+	mov eax, Dist
+	ENDIF
+	invoke flAngle, eax
+	ret
+flMoveAngle ENDP
+
 ;   Returns a random REAL4 in range [0.0 - 1.0) in eax.
 flRand BPPROC
 	IFDEF BP_USE_SSE
@@ -804,7 +858,7 @@ nRandLocal BPPROC Base:DWORD, Seed:BPPtr
 
 	test eax, 80000000h
 	jz @F
-	add eax, 7fffffffh
+	add eax, 7FFFFFFFh
 
 	@@:   
 	xor edx, edx

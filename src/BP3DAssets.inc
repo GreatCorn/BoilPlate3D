@@ -103,13 +103,13 @@ BPAnimPlayer STRUCT
 	
 		; Case FrameType of BPA_FRAME_MATRIX (4)
 		STRUCT
-			Matrix		BPPtr ?		; Pointer to :REAL4[16]
+			Matrix		BPPtr 0		; Pointer to :REAL4[16]
 		ENDS
 	
 		; Case FrameType of BPA_FRAME_VERTEX (5)
 		STRUCT
-			Mesh			BPPtr ?		; Pointer to BPMesh
-			MeshUseNormals	BPBool ?	; If normals are included in frame data
+			Mesh			BPPtr 0		; Pointer to BPMesh
+			MeshUseNormals	BPBool 0	; If normals are included in frame data
 		ENDS
 	ENDS
 BPAnimPlayer ENDS
@@ -894,6 +894,16 @@ bpTexImage2D ENDP
 
 IFDEF BP3D_MATHS_INC
 IFDEF BP3D_VECTORS_INC
+;   This here below is legitimately the most horrid fucking animation system
+; that I've ever had the displeasure of using. Nothing ever works first try and
+; every single time it's a goddamn mess trying to distinguish which little bit
+; of code you forgot to take into account that is causing the issue. If you've
+; found yourself using or wanting to use this module and want to look into its
+; animation system - don't. Save yourself a braincell and use a proper external
+; library if only just for a single simple animation. This mess here is too deep
+; in its own shit and doesn't deserve the time and effort to renovate it into
+; something flexible and useful.
+
 ;   Start a BPAnimTrack from the beginning (or end, depending on 
 ; BPAnimPlayer.Speed).
 ;   BPAnimPlrPtr:BPPtr - pointer to a BPAnimPlayer structure.
@@ -949,6 +959,8 @@ bpProcessAnimPlayer BPPROC BPAnimPlrPtr:BPPtr, Delta:REAL4
 	LOCAL resFrame:BPPtr
 	
 	mov resFrame, FALSE
+		
+	push pbx	; We will be using pbx, so we'll pop it at the end
 	
 	ASSUME pcx:PTR BPAnimPlayer
 	mov pcx, BPAnimPlrPtr
@@ -978,6 +990,7 @@ bpProcessAnimPlayer BPPROC BPAnimPlrPtr:BPPtr, Delta:REAL4
 		fmul bpAnimationFPS
 		fmul Delta
 		fstp animSpd
+		
 		bpAnimate:
 		
 		fld [pcx].Timer
@@ -988,7 +1001,6 @@ bpProcessAnimPlayer BPPROC BPAnimPlrPtr:BPPtr, Delta:REAL4
 		add pax, [pcx].FrameOffset	; Get current frame by offsetting
 		mov frameAddr, pax
 		
-		push pbx	; We will be using pbx, so we'll pop it at the end
 		mov eax, DWORD PTR [pax]	; Get current frame's time (first 4 bytes)
 		.IF ([pcx].Speed & FLT_NEG)	; Negative speed
 			.WHILE (SDWORD PTR floatVal <= eax); Progress frame (if needed)
@@ -1018,7 +1030,7 @@ bpProcessAnimPlayer BPPROC BPAnimPlrPtr:BPPtr, Delta:REAL4
 						fld [pcx].Timer
 						fiadd DWORD PTR [psp]
 						fstp [pcx].Timer
-						add psp, SIZEOF BPPtr
+						add psp, SIZEOF BPPtr	; pop
 						jmp bpAnimate
 					.ELSE
 						mov [pcx].TrackPtr, 0
@@ -1053,7 +1065,7 @@ bpProcessAnimPlayer BPPROC BPAnimPlrPtr:BPPtr, Delta:REAL4
 						fld [pcx].Timer
 						fisub DWORD PTR [psp]
 						fstp [pcx].Timer
-						add psp, SIZEOF BPPtr
+						add psp, SIZEOF BPPtr	; pop
 						
 						; FrameOffset from beginning
 						mov [pcx].FrameOffset, 0
@@ -1270,12 +1282,12 @@ bpProcessAnimPlayer BPPROC BPAnimPlrPtr:BPPtr, Delta:REAL4
 		fadd [pcx].Timer
 		fstp [pcx].Timer
 		
-		pop pbx
 		ASSUME pdx:nothing
 	.ENDIF
 	
 	bpAnimExit:
 	
+	pop pbx
 	mov pax, resFrame
 	ret
 	
@@ -1315,7 +1327,7 @@ bpProcessAnimPlayer BPPROC BPAnimPlrPtr:BPPtr, Delta:REAL4
 			add pcx, 4	; Output offset
 			add pax, 4	; i++
 		.ENDW
-		pop pax	; pop label from stack
+		pop pax	; label from stack
 		jmp pax
 	
 	bpAnimInterpolateLinearS:
@@ -1362,7 +1374,7 @@ bpProcessAnimPlayer BPPROC BPAnimPlrPtr:BPPtr, Delta:REAL4
 			add pcx, 4	; Output offset
 			add pax, 4	; i++
 		.ENDW
-		pop pax	; pop label from stack
+		pop pax	; label from stack
 		jmp pax
 		
 	ASSUME pcx:nothing

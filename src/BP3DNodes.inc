@@ -3,9 +3,9 @@
 ;   Version 0.6
 ;   BP3D experimental OOP-like nodes extension, intended for building game
 ; engine-like functionality on top of it.
-;   Is available for independed importing without main BP3D.
+;   Is available for independent importing without main BP3D.
 ;
-;   Copyright (c) 2025-2026 Yevhenii Ionenko (aka GreatCorn
+;   Copyright (c) 2025-2026 Yevhenii Ionenko (aka GreatCorn).
 ;   All rights reserved.
 ;   Licensed under the terms of the MIT license (see ..\LICENSE.txt).
 ;

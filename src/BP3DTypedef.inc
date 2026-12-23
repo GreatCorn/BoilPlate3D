@@ -14,9 +14,9 @@
 ; BP3D, for additional or alternative functionality in the build:
 ;
 ;   BP_DOUBLE_PRECISION - export BPFloat as REAL8, instead of REAL4 (currently
-; BPFloat remains unused).
+; BPFloat remains unused in BP3D and extensions).
 ;
-;   BP_EXPORT_NAMES - export PROC names to executable via BPPROC TEXTEQU.
+;   BP_EXPORT_NAMES - export BP3D PROC names to executable via BPPROC TEXTEQU.
 ;
 
 IFNDEF BP3D_TYPEDEF_INC

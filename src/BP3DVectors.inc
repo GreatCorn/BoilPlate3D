@@ -5,7 +5,7 @@
 ;   Is available for independent importing without main BP3D. Importing after
 ; BP3DMaths provides extended functionality.
 ;   Most of the functions are generalized in macros, except: VectorAngle,
-; VectorCross.
+; VectorCross(, Vector32DSet).
 ;
 ;   Copyright (c) 2025-2026 Yevhenii Ionenko (aka GreatCorn).
 ;   All rights reserved.

@@ -1,6 +1,6 @@
 ;
 ;   BP3DVectors.inc
-;   Version 0.8bc1
+;   Version 0.9bc1
 ;   BP3D common vector (2D, 3D, 4D) functions extension.
 ;   Is available for independent importing without main BP3D. Importing after
 ; BP3DMaths provides extended functionality.
